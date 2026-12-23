@@ -16,9 +16,9 @@ Der ESP32-S3 reicht nur die seriellen Daten des Sticks weiter. Das WMS-Protokoll
 
 ## Voraussetzungen
 
-- ESP32-S3-Board mit USB-Host-fähigem Anschluss
+- ESP32-S3-Board mit USB-Host-fähigem Anschluss. Die Konfiguration ist auf das ESP32-S3-DevKitC-1 mit dem Modul ESP32-S3-WROOM-2 ausgelegt. Für andere Module `flash_size` und `flash_mode` in `warema-bridge.yaml` anpassen.
 - Warema WMS Stick (USB-Chip FT232R, Kennung 0403:6001)
-- 5-V-Versorgung für den Stick: Beim ESP32-S3-DevKitC-1 gibt der USB-Anschluss keine 5 V aus. Dort braucht es einen USB-Hub mit Netzteil oder einen OTG-Adapter mit Einspeisung.
+- 5-V-Versorgung für den Stick: Beim ESP32-S3-DevKitC-1 gibt die Buchse „USB“ keine 5 V aus. Dort braucht es einen USB-Hub mit Netzteil oder einen OTG-Adapter mit Einspeisung.
 - ESPHome, Home Assistant und ha-warema-wms (über HACS)
 - Kanal, PAN-ID und Schlüssel des eigenen WMS-Netzes, oder ein Handsender zum Anlernen
 
@@ -26,8 +26,8 @@ Der ESP32-S3 reicht nur die seriellen Daten des Sticks weiter. Das WMS-Protokoll
 
 1. `secrets.yaml.example` nach `secrets.yaml` kopieren und die eigenen Werte eintragen.
 2. In `warema-bridge.yaml` bei `allowed_ips` die IP-Adresse von Home Assistant eintragen.
-3. Den ESP32-S3 beim ersten Mal per USB-Kabel flashen, noch ohne Stick: `esphome run warema-bridge.yaml`
-4. Den Stick mit eigener 5-V-Versorgung anstecken. Im Log sollte ein FTDI-Chip vom Typ R erscheinen.
+3. Den ESP32-S3 beim ersten Mal per USB-Kabel flashen, noch ohne Stick, beim DevKitC-1 über die Buchse „UART“: `esphome run warema-bridge.yaml`
+4. Den Stick mit eigener 5-V-Versorgung anstecken, beim DevKitC-1 an die Buchse „USB“. Im Log sollte ein FTDI-Chip vom Typ R erscheinen.
 5. Prüfen, ob der Stick antwortet: die IP des PCs vorübergehend in `allowed_ips` aufnehmen, eine rohe TCP-Verbindung zu Port 8638 öffnen und `{G}` senden. Erwartet wird `{gWMS USB-Stick}`. Danach die Verbindung wieder schließen.
 6. ha-warema-wms einrichten, als Anschluss `socket://<IP des ESP>:8638` angeben und die Netzdaten eintragen.
 

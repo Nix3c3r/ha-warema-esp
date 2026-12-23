@@ -4,6 +4,8 @@ esphome:
 
 esp32:
   variant: esp32s3
+  flash_size: 16MB          # Modul hat 32 MB, 16 MB genügen und vermeiden experimentelle Funktionen
+  flash_mode: opi           # ESP32-S3-WROOM-2 hat Octal-Flash
   framework:
     type: esp-idf
 
