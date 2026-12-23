@@ -1,0 +1,9 @@
+# Zugangsdaten nie einchecken
+secrets.yaml
+secrets.yml
+.env
+
+# ESPHome-Build und lokale Dateien
+.esphome/
+*.log
+.DS_Store
