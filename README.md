@@ -4,7 +4,7 @@ Ein ESP32-S3 macht den Warema WMS Stick (USB) per WLAN für Home Assistant nutzb
 
 > **Inoffizielles Projekt.** Es steht in keiner Verbindung zu Warema und wird von Warema weder unterstützt noch geprüft. „Warema“ und „WMS“ dienen nur dazu, das passende Gerät zu benennen. Nutzung auf eigene Gefahr.
 
-> **Noch nicht auf Hardware getestet.** ESPHome 2026.12.2 akzeptiert die Konfiguration als gültig. Vollständig übersetzt und mit einem echten Stick ausprobiert wurde sie noch nicht.
+> **Noch nicht auf Hardware getestet.** ESPHome 2026.12.2 akzeptiert beide Konfigurationen als gültig. Vollständig übersetzt und mit einem echten Stick ausprobiert wurden sie noch nicht.
 
 ## So funktioniert es
 
@@ -16,18 +16,44 @@ Der ESP32-S3 reicht nur die seriellen Daten des Sticks weiter. Das WMS-Protokoll
 
 ## Voraussetzungen
 
-- ESP32-S3-Board mit USB-Host-fähigem Anschluss. Die Konfiguration ist auf das ESP32-S3-DevKitC-1 mit dem Modul ESP32-S3-WROOM-2 ausgelegt. Für andere Module `flash_size` und `flash_mode` in `warema-bridge.yaml` anpassen.
+- ESP32-S3-Board mit USB-Host-fähigem Anschluss, siehe [Boards](#boards)
 - Warema WMS Stick (USB-Chip FT232R, Kennung 0403:6001)
-- 5-V-Versorgung für den Stick: Beim ESP32-S3-DevKitC-1 gibt die Buchse „USB“ keine 5 V aus. Dort braucht es einen USB-Hub mit Netzteil oder einen OTG-Adapter mit Einspeisung.
+- 5-V-Versorgung für den Stick, je nach Board verschieden
 - ESPHome, Home Assistant und ha-warema-wms (über HACS)
 - Kanal, PAN-ID und Schlüssel des eigenen WMS-Netzes, oder ein Handsender zum Anlernen
 
+## Boards
+
+| Board | Modul | Konfiguration | Flashen und Log | Stick | 5 V für den Stick |
+| --- | --- | --- | --- | --- | --- |
+| Espressif ESP32-S3-DevKitC-1 | ESP32-S3-WROOM-2 | `warema-bridge.yaml` | Buchse „UART“ | Buchse „USB“ | von außen |
+| YD-ESP32-S3 (Aufdruck YD-ESP32-23) | ESP32-S3-N16R8 | `warema-bridge-yd-esp32-s3.yaml` | Buchse „COM“ | Buchse „USB“ | vom Board, nach dem Schließen einer Lötbrücke |
+
+Für andere Module `flash_size` und `flash_mode` anpassen.
+
+### ESP32-S3-DevKitC-1
+
+Die Buchse „USB“ gibt keine 5 V aus. Der Stick braucht deshalb einen OTG-Adapter mit Einspeisung oder einen USB-Hub mit Netzteil.
+
+### YD-ESP32-S3
+
+Laut [Schaltplan der Version 1.4](https://github.com/rtek1000/YD-ESP32-23/blob/main/YD-ESP32-S3-SCH-V1.4.pdf) versorgt das Board den Stick selbst, sobald die Lötbrücke „USB-OTG“ auf der Rückseite geschlossen ist. Andere Versionen können abweichen, deshalb vor dem Einstecken messen.
+
+1. Die Firmware über „COM“ aufspielen. Das geht auch vor dem Löten.
+2. Das Board stromlos machen und die Lötbrücke „USB-OTG“ schließen.
+3. Netzteil oder PC an „COM“ anschließen, einen leeren Adapter von USB-C auf USB-A an „USB“.
+4. Die Spannung an der USB-A-Buchse messen. Nur bei 4,4 bis 5,25 V den Stick einstecken.
+
+> **Achtung:** Bei geschlossener Lötbrücke an „USB“ nie einen PC oder ein Netzteil anschließen. Die Buchse gibt dann selbst 5 V aus.
+
 ## Einrichtung
 
+`<config>.yaml` steht für die Konfiguration des eigenen Boards aus der Tabelle oben.
+
 1. `secrets.yaml.example` nach `secrets.yaml` kopieren und die eigenen Werte eintragen.
-2. In `warema-bridge.yaml` bei `allowed_ips` die IP-Adresse von Home Assistant eintragen.
-3. Den ESP32-S3 beim ersten Mal per USB-Kabel flashen, noch ohne Stick, beim DevKitC-1 über die Buchse „UART“: `esphome run warema-bridge.yaml`
-4. Den Stick mit eigener 5-V-Versorgung anstecken, beim DevKitC-1 an die Buchse „USB“. Im Log sollte ein FTDI-Chip vom Typ R erscheinen.
+2. In `<config>.yaml` bei `allowed_ips` die IP-Adresse von Home Assistant eintragen.
+3. Den ESP32-S3 beim ersten Mal per USB-Kabel flashen, noch ohne Stick: `esphome run <config>.yaml`
+4. Die 5-V-Versorgung wie unter [Boards](#boards) herstellen und den Stick an „USB“ anstecken. Im Log sollte ein FTDI-Chip vom Typ R erscheinen.
 5. Prüfen, ob der Stick antwortet: die IP des PCs vorübergehend in `allowed_ips` aufnehmen, eine rohe TCP-Verbindung zu Port 8638 öffnen und `{G}` senden. Erwartet wird `{gWMS USB-Stick}`. Danach die Verbindung wieder schließen.
 6. ha-warema-wms einrichten, als Anschluss `socket://<IP des ESP>:8638` angeben und die Netzdaten eintragen.
 

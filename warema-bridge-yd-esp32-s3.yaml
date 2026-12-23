@@ -1,0 +1,46 @@
+# Für das Board YD-ESP32-S3 (Aufdruck YD-ESP32-23), Modul ESP32-S3-N16R8.
+# Für das Espressif ESP32-S3-DevKitC-1 gilt warema-bridge.yaml.
+#
+# Anschluss: COM = Netzteil oder PC, USB = Stick über Adapter USB-C auf USB-A.
+# Die Buchse USB gibt erst 5 V aus, wenn die Lötbrücke USB-OTG geschlossen ist.
+# Danach an USB nie einen PC oder ein Netzteil anschließen.
+esphome:
+  name: warema-bridge-yd
+  friendly_name: Warema Bridge YD
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  flash_mode: dio           # N16R8 hat Quad-Flash, nicht opi wie beim WROOM-2
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: UART0      # Log über COM, USB-Anschluss für den Stick freihalten
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none     # kurze Antwortzeiten
+
+usb_uart:
+  - type: FT232             # 0403:6001
+    channels:
+      - id: wms_uart
+        baud_rate: 125000
+        buffer_size: 1024
+
+uart_tcp:
+  - role: server
+    uart_id: wms_uart
+    port: 8638
+    allowed_ips:
+      - 192.168.1.10        # IP von Home Assistant
